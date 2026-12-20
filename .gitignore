@@ -1,0 +1,6 @@
+# Generated Stockfish engine files (downloaded by the deploy workflow)
+assets/engine/*.js
+assets/engine/*.wasm
+
+# GitHub Pages build output
+_site/
