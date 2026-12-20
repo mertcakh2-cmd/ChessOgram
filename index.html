@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0b16">
+  <meta name="description" content="ChessOgram — a beautiful, free chess analysis and training studio powered by Stockfish.">
+  <title>ChessOgram — Play the position. Understand the moment.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <link rel="icon" href="./assets/pieces/brand-mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <!-- Welcome / local account gate -->
+  <section id="welcome-screen" class="welcome-screen">
+    <header class="welcome-nav">
+      <a class="brand" href="#" aria-label="ChessOgram home">
+        <img src="./assets/pieces/brand-mark.svg" alt="" class="brand-mark">
+        <span>Chess<span class="brand-accent">Ogram</span></span>
+      </a>
+      <span class="nav-note"><span class="status-dot"></span> A free chess studio</span>
+    </header>
+
+    <main class="welcome-grid">
+      <div class="welcome-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT MOVE STARTS HERE</div>
+        <h1>See the game<br>in a <span class="gradient-text">new light.</span></h1>
+        <p class="welcome-lede">Bring your games. Find the turning points. Build your instincts against training bots at every level.</p>
+        <div class="welcome-actions">
+          <button class="btn btn-primary btn-large" id="welcome-guest">Continue as guest <span aria-hidden="true">↗</span></button>
+          <button class="btn btn-ghost btn-large" id="welcome-login">Log in</button>
+        </div>
+        <button class="text-link" id="welcome-register">New to ChessOgram? Create a local account <span>→</span></button>
+        <div class="welcome-footnote"><span class="tiny-lock">⌑</span> No server. Your profile stays in this browser.</div>
+      </div>
+
+      <div class="welcome-visual" aria-label="Decorative chessboard preview">
+        <div class="visual-orbit orbit-a"></div>
+        <div class="visual-orbit orbit-b"></div>
+        <div class="visual-card">
+          <div class="visual-card-top"><span class="live-pill"><i></i> POSITION STUDY</span><span class="visual-index">01 / 08</span></div>
+          <div class="preview-board" id="preview-board" aria-hidden="true"></div>
+          <div class="visual-card-bottom">
+            <div><span class="mini-label">THE ART OF</span><strong>One more move.</strong></div>
+            <div class="visual-eval"><span>ENGINE EVAL</span><b>+2.48</b><i></i></div>
+          </div>
+        </div>
+        <div class="float-chip chip-brilliant"><span class="chip-star">✦</span><div><b>Brilliant</b><small>Beautifully found</small></div></div>
+        <div class="float-chip chip-depth"><span class="depth-ring">19</span><div><b>Stockfish</b><small>Engine ready</small></div></div>
+      </div>
+    </main>
+    <footer class="welcome-footer"><span>CHESSOGRAM · THINK BEYOND THE BOARD</span><span>Independent project · Not affiliated with Chess.com</span></footer>
+  </section>
+
+  <!-- Authentication modal -->
+  <div id="auth-modal" class="modal-backdrop" hidden>
+    <section class="auth-modal modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="icon-button modal-close" id="auth-close" aria-label="Close">×</button>
+      <div class="auth-brand"><img src="./assets/pieces/brand-mark.svg" alt=""><span>Chess<span class="brand-accent">Ogram</span></span></div>
+      <div class="eyebrow" id="auth-eyebrow">WELCOME BACK</div>
+      <h2 id="auth-title">Good to see you.</h2>
+      <p class="muted" id="auth-subtitle">Sign in to your local ChessOgram profile.</p>
+      <form id="auth-form" autocomplete="on">
+        <label class="field-label" for="auth-username">Username</label>
+        <input class="field" id="auth-username" name="username" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Your username" required>
+        <label class="field-label" for="auth-password">Password</label>
+        <input class="field" id="auth-password" name="password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required>
+        <button class="btn btn-primary btn-full" id="auth-submit" type="submit">Log in <span>→</span></button>
+      </form>
+      <p class="auth-switch" id="auth-switch-line">No profile yet? <button class="inline-button" id="auth-switch">Create one</button></p>
+      <p class="auth-notice"><span>ⓘ</span> This is local-only sign-in. There is no email, remote account, or password recovery.</p>
+      <p class="auth-error" id="auth-error" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- Main application -->
+  <div id="app" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#home" aria-label="ChessOgram home">
+        <img src="./assets/pieces/brand-mark.svg" alt="" class="brand-mark">
+        <span>Chess<span class="brand-accent">Ogram</span></span>
+      </a>
+      <div class="sidebar-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="side-link active" data-view="home"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="side-link" data-view="analyze"><span class="nav-icon">⌁</span><span>Analyze</span><span class="nav-new">AI</span></button>
+        <button class="side-link" data-view="play"><span class="nav-icon"><img src="./assets/pieces/wN.svg" alt=""></span><span>Play bots</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-engine">
+        <div class="engine-orbit"><span></span></div>
+        <div><b>Stockfish 19</b><small>Runs in your browser</small></div>
+        <span class="engine-light" id="engine-light"></span>
+      </div>
+      <div class="sidebar-bottom"><span class="tiny-lock">⌑</span> Private by design</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>CHESSOGRAM</span><b>/</b><strong id="breadcrumb-current">OVERVIEW</strong></div>
+        <div class="topbar-right">
+          <span class="free-pill"><span></span> FREE STUDIO</span>
+          <button class="profile-chip" id="profile-menu" aria-label="Account menu"><span class="avatar" id="profile-avatar">G</span><span id="profile-name">Guest</span><span class="chevron">⌄</span></button>
+          <div class="profile-dropdown" id="profile-dropdown" hidden>
+            <div class="dropdown-user"><b id="dropdown-name">Guest</b><small id="dropdown-type">Guest session</small></div>
+            <button id="account-action">Create local account</button>
+            <button id="logout-action" class="danger-text">Leave session</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Overview -->
+        <section class="view-section" id="view-home">
+          <div class="page-heading home-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> THE BOARD IS YOURS</div><h1>Welcome to your <span class="gradient-text">next level.</span></h1><p class="muted">A little more clarity with every move.</p></div>
+            <div class="heading-date" id="today-label">YOUR CHESS SPACE</div>
+          </div>
+
+          <div class="home-hero-grid">
+            <article class="hero-panel">
+              <div class="hero-panel-glow"></div>
+              <div class="panel-kicker"><span class="pulse-dot"></span> READY WHEN YOU ARE</div>
+              <h2>Every game has<br>a <em>turning point.</em></h2>
+              <p>Find it with Stockfish, understand it with move-by-move insights, then sharpen your instincts against a bot that meets you where you are.</p>
+              <div class="hero-panel-actions"><button class="btn btn-primary" id="hero-analyze">Open analysis <span>↗</span></button><button class="btn btn-soft" id="hero-play">Challenge a bot</button></div>
+              <div class="hero-abstract-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="hero-watermark">C</div>
+            </article>
+            <article class="quick-stats-panel">
+              <div class="panel-title-row"><div><span class="mini-label">YOUR PROGRESS</span><h3>Little by little.</h3></div><span class="stat-icon">✧</span></div>
+              <div class="stats-number-row"><div><strong id="stat-games">0</strong><span>Games studied</span></div><div><strong id="stat-brilliant">0</strong><span>Brilliant moments</span></div></div>
+              <div class="stat-divider"></div>
+              <div class="progress-row"><span>Study streak</span><b id="stat-streak">Start today</b></div>
+              <div class="progress-track"><span id="streak-fill"></span></div>
+              <p class="stats-note">Your study history is saved on this device.</p>
+            </article>
+          </div>
+
+          <div class="section-heading-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> BRING YOUR GAMES</div><h2>Analyze by username</h2><p class="muted">Import recent public games from your Chess.com profile.</p></div><span class="api-tag">PUBLIC DATA API</span></div>
+          <form id="username-form" class="username-panel">
+            <div class="username-input-wrap"><span class="at-symbol">@</span><input id="chess-username" class="field username-field" type="text" maxlength="30" placeholder="Enter your Chess.com username" autocomplete="off" required><span class="input-hint">No password needed</span></div>
+            <button class="btn btn-primary" id="fetch-games-btn" type="submit">Find my games <span>→</span></button>
+          </form>
+          <div class="api-disclaimer">Only public games are fetched. ChessOgram is an independent project and is not affiliated with or endorsed by Chess.com.</div>
+          <div id="import-status" class="import-status" aria-live="polite"></div>
+          <div id="game-results" class="game-results" hidden></div>
+          <div class="manual-import-row"><div><b>Have a PGN file?</b><span>Paste a game or upload a .pgn file instead.</span></div><button class="btn btn-outline" id="manual-import-btn">Import PGN</button></div>
+        </section>
+
+        <!-- Analysis workspace -->
+        <section class="view-section" id="view-analyze" hidden>
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ENGINE ROOM</div><h1>Game <span class="gradient-text">analysis.</span></h1><p class="muted" id="analysis-subtitle">Load a game to uncover the moments that matter.</p></div><div class="heading-actions"><button class="btn btn-outline btn-small" id="load-pgn-btn">Load PGN</button><button class="btn btn-primary btn-small" id="run-analysis-btn">Analyze game <span>↗</span></button></div></div>
+          <div class="analysis-layout">
+            <div class="board-column">
+              <div class="board-player player-top"><span class="player-avatar dark-avatar"><img src="./assets/pieces/bP.svg" alt=""></span><div><b id="opponent-name">Black</b><small id="opponent-meta">Opponent</small></div><span class="player-rating" id="opponent-rating">—</span></div>
+              <div class="board-frame">
+                <div class="eval-rail"><div class="eval-white" id="eval-white"></div><div class="eval-black" id="eval-black"></div></div>
+                <div class="board-inner"><div class="chessboard" id="analysis-board" role="grid" aria-label="Analysis chessboard"></div><div class="board-coordinates" id="analysis-coordinates"></div></div>
+              </div>
+              <div class="board-player player-bottom"><span class="player-avatar light-avatar"><img src="./assets/pieces/wP.svg" alt=""></span><div><b id="player-name">You</b><small id="player-meta">White</small></div><span class="player-rating" id="player-rating">—</span></div>
+              <div class="board-controls"><button class="icon-button" id="flip-analysis" title="Flip board" aria-label="Flip board">⤾</button><div class="move-controls"><button class="icon-button" id="first-move" title="First move" aria-label="First move">|◀</button><button class="icon-button" id="prev-move" title="Previous move" aria-label="Previous move">‹</button><span id="move-counter">0 / 0</span><button class="icon-button" id="next-move" title="Next move" aria-label="Next move">›</button><button class="icon-button" id="last-move" title="Last move" aria-label="Last move">▶|</button></div><button class="icon-button" id="download-pgn" title="Download PGN" aria-label="Download PGN">↓</button></div>
+            </div>
+
+            <aside class="analysis-sidebar">
+              <div class="analysis-card evaluation-card">
+                <div class="card-heading"><div><span class="mini-label">POSITION EVALUATION</span><h3 id="eval-score">—</h3></div><span class="engine-tag"><i></i> STOCKFISH</span></div>
+                <div class="eval-summary" id="eval-summary">Load a game and run analysis to see the evaluation.</div>
+                <div class="best-move-row"><span>Best continuation</span><b id="best-continuation">—</b></div>
+              </div>
+              <div class="analysis-card moves-card">
+                <div class="card-heading"><div><span class="mini-label">GAME TIMELINE</span><h3>Moves <span class="move-count" id="move-total">0</span></h3></div><span class="list-label">SELECT A MOVE</span></div>
+                <div class="move-list" id="move-list"><div class="empty-state"><span class="empty-glyph">⌁</span><b>Your moves will appear here.</b><small>Import a game to get started.</small></div></div>
+              </div>
+              <div class="analysis-card insight-card"><div class="insight-orb">✦</div><div><span class="mini-label">A NOTE ON BRILLIANT MOVES</span><p>ChessOgram uses its own engine-based heuristic to flag selected tactical sacrifices. It is an original estimate, not an official Chess.com classification.</p></div></div>
+            </aside>
+          </div>
+          <div class="analysis-progress" id="analysis-progress" hidden><div class="progress-top"><b id="analysis-progress-label">Preparing Stockfish…</b><span id="analysis-progress-count">0%</span></div><div class="progress-track"><span id="analysis-progress-fill"></span></div></div>
+          <textarea id="pgn-input" class="pgn-input" spellcheck="false" placeholder="Paste PGN here…" hidden></textarea>
+          <input type="file" id="pgn-file" accept=".pgn,.txt,text/plain" hidden>
+        </section>
+
+        <!-- Bot arena -->
+        <section class="view-section" id="view-play" hidden>
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PRACTICE ARENA</div><h1>Find your <span class="gradient-text">opponent.</span></h1><p class="muted">Choose a training level, play at your pace, and learn from every position.</p></div><span class="arena-pill"><i></i> LOCAL MATCH</span></div>
+          <div class="play-layout">
+            <div class="board-column play-board-column">
+              <div class="board-player player-top"><span class="player-avatar dark-avatar"><img src="./assets/pieces/bP.svg" alt=""></span><div><b id="bot-opponent-name">The Strategist</b><small id="bot-opponent-meta">Training bot · 1200</small></div><span class="player-rating" id="bot-opponent-rating">1200</span></div>
+              <div class="board-frame"><div class="eval-rail"><div class="eval-white" id="play-eval-white"></div><div class="eval-black" id="play-eval-black"></div></div><div class="board-inner"><div class="chessboard" id="play-board" role="grid" aria-label="Practice chessboard"></div><div class="board-coordinates" id="play-coordinates"></div></div></div>
+              <div class="board-player player-bottom"><span class="player-avatar light-avatar"><img src="./assets/pieces/wP.svg" alt=""></span><div><b id="bot-player-name">You</b><small>White · Your turn</small></div><span class="player-rating">YOU</span></div>
+              <div class="board-controls"><button class="icon-button" id="flip-play" title="Flip board" aria-label="Flip board">⤾</button><div class="move-controls"><button class="icon-button" id="undo-play" title="Undo turn" aria-label="Undo turn">↶</button><span id="play-turn-label">Your move</span><button class="icon-button" id="new-game" title="New game" aria-label="New game">↻</button></div><button class="icon-button" id="resign-game" title="End game" aria-label="End game">Ⅱ</button></div>
+            </div>
+            <aside class="play-sidebar">
+              <div class="analysis-card bot-select-card"><div class="card-heading"><div><span class="mini-label">PICK YOUR CHALLENGE</span><h3>Training bots</h3></div><span class="bot-count">06</span></div><div class="bot-grid" id="bot-grid">
+                <button class="bot-option" data-elo="600" data-name="The Explorer" data-skill="0" data-depth="3"><span class="bot-avatar bot-one">✧</span><span><b>The Explorer</b><small>600 · Beginner</small></span><i>›</i></button>
+                <button class="bot-option" data-elo="900" data-name="The Tactician" data-skill="2" data-depth="4"><span class="bot-avatar bot-two">⌁</span><span><b>The Tactician</b><small>900 · Casual</small></span><i>›</i></button>
+                <button class="bot-option selected" data-elo="1200" data-name="The Strategist" data-skill="5" data-depth="6"><span class="bot-avatar bot-three"><img src="./assets/pieces/bR.svg" alt=""></span><span><b>The Strategist</b><small>1200 · Club player</small></span><i>›</i></button>
+                <button class="bot-option" data-elo="1500" data-name="The Analyst" data-skill="8" data-depth="8"><span class="bot-avatar bot-four">✦</span><span><b>The Analyst</b><small>1500 · Advanced</small></span><i>›</i></button>
+                <button class="bot-option" data-elo="1800" data-name="The Mastermind" data-skill="12" data-depth="10"><span class="bot-avatar bot-five">◈</span><span><b>The Mastermind</b><small>1800 · Expert</small></span><i>›</i></button>
+                <button class="bot-option" data-elo="2100" data-name="The Grandmaster" data-skill="16" data-depth="12"><span class="bot-avatar bot-six"><img src="./assets/pieces/bQ.svg" alt=""></span><span><b>The Grandmaster</b><small>2100 · Elite</small></span><i>›</i></button>
+              </div><p class="bot-rating-note">Bot ratings are approximate training targets, not official ratings. Strength varies by device and position.</p><button class="btn btn-primary btn-full" id="start-bot-game">Start a new game <span>↗</span></button></div>
+              <div class="analysis-card play-log-card"><div class="card-heading"><div><span class="mini-label">THIS MATCH</span><h3>Move log</h3></div><span class="list-label" id="play-status">READY</span></div><div id="play-move-list" class="play-move-list"><div class="empty-state compact-empty"><img class="empty-piece" src="./assets/pieces/wN.svg" alt=""><b>Make your first move.</b><small>Your opponent will respond.</small></div></div></div>
+            </aside>
+          </div>
+          <div class="play-disclaimer">Training bots run locally in your browser. Do not use engine assistance during live rated games or where a platform’s fair-play rules prohibit it.</div>
+        </section>
+      </main>
+      <footer class="app-footer"><span>CHESSOGRAM · A STUDIO FOR YOUR NEXT MOVE</span><span>Open-source engine · Independent project · <a href="https://www.chess.com/" target="_blank" rel="noreferrer">Chess.com</a> public data only</span></footer>
+    </div>
+  </div>
+
+  <!-- Cinematic brilliant moment -->
+  <div id="brilliant-modal" class="brilliant-backdrop" hidden>
+    <div class="cinema-stars" id="cinema-stars"></div>
+    <div class="cinema-content">
+      <div class="cinema-topline"><span></span> A MOMENT OF PURE CALCULATION <span></span></div>
+      <div class="cinema-emblem"><div class="emblem-ring ring-outer"></div><div class="emblem-ring ring-inner"></div><img id="cinema-piece" src="./assets/pieces/wQ.svg" alt="Queen piece"></div>
+      <div class="cinema-overline">THE POSITION CHANGES</div>
+      <h2>BRILLIANT<span>!</span></h2>
+      <p id="cinema-notation">A move worth remembering.</p>
+      <div class="cinema-divider"><span></span><i>✦</i><span></span></div>
+      <div class="cinema-actions"><button class="btn btn-primary" id="cinema-continue">Back to the board <span>→</span></button><button class="cinema-skip" id="cinema-skip">Skip moment</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
