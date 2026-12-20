@@ -1,0 +1,59 @@
+name: Deploy ChessOgram to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Fetch Stockfish 19 lite single-threaded engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/engine
+          BASE="https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "$BASE/stockfish-19-lite-single.js" \
+            --output assets/engine/stockfish-19-lite-single.js
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "$BASE/stockfish-19-lite-single.wasm" \
+            --output assets/engine/stockfish-19-lite-single.wasm
+          test -s assets/engine/stockfish-19-lite-single.js
+          test -s assets/engine/stockfish-19-lite-single.wasm
+
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p _site
+          cp index.html CNAME robots.txt _site/
+          cp -R assets _site/assets
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
